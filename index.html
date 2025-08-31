@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golf Ball Inventory</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #000000 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #ff2c2c;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(255, 44, 44, 0.3);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .section {
+            background: rgba(40, 40, 40, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #ff2c2c;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        h2 {
+            color: #ff2c2c;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #ff6b6b;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ff2c2c;
+            border-radius: 8px;
+            background: #222;
+            color: #fff;
+            font-size: 1rem;
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(to right, #ff2c2c, #d10000);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:hover {
+            background: linear-gradient(to right, #ff4545, #e60000);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-inventory {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+        }
+        
+        .btn-inventory:hover {
+            background: linear-gradient(to right, #34495e, #5672a8);
+        }
+        
+        .btn-delete {
+            background: linear-gradient(to right, #8e0e00, #1f1c18);
+        }
+        
+        .btn-delete:hover {
+            background: linear-gradient(to right, #a01000, #2b2620);
+        }
+        
+        #inventoryList {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            border-radius: 8px;
+            background: #222;
+            padding: 10px;
+        }
+        
+        .inventory-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            border-bottom: 1px solid #ff2c2c;
+            background: rgba(255, 44, 44, 0.1);
+            margin-bottom: 8px;
+            border-radius: 6px;
+        }
+        
+        .inventory-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .item-info {
+            flex: 1;
+        }
+        
+        .item-name {
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+        
+        .item-details {
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+        
+        .delete-btn {
+            background: #ff2c2c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+            width: auto;
+            font-size: 0.8rem;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: #ff2c2c;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transform: translateX(200%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #ff6b6b;
+            font-size: 0.9rem;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(255, 44, 44, 0.2);
+            border-radius: 8px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff2c2c;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: #ccc;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #ff2c2c;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff4545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-golf-ball"></i>
+            </div>
+            <h1>Golf Ball Inventory</h1>
+        </header>
+        
+        <div class="section">
+            <h2>Add New Golf Balls</h2>
+            <div class="form-group">
+                <label for="ballName">Golf Ball Name</label>
+                <input type="text" id="ballName" placeholder="Enter golf ball name">
+            </div>
+            <div class="form-group">
+                <label for="ballCondition">Condition</label>
+                <select id="ballCondition">
+                    <option value="New">New</option>
+                    <option value="Like New">Like New</option>
+                    <option value="Good">Good</option>
+                    <option value="Fair">Fair</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="ballPrice">Price ($)</label>
+                <input type="number" id="ballPrice" placeholder="Enter price" min="0" step="0.01">
+            </div>
+            <button id="addBtn">Add to Inventory</button>
+        </div>
+        
+        <div class="section">
+            <h2>Inventory Management</h2>
+            <div class="form-group">
+                <label for="deleteName">Delete by Name</label>
+                <input type="text" id="deleteName" placeholder="Enter golf ball name to delete">
+            </div>
+            <button id="deleteBtn" class="btn-delete">Delete Item</button>
+            <button id="inventoryBtn" class="btn-inventory">Send Inventory to Discord</button>
+            <button id="sendBtn">Send New Item to Discord</button>
+        </div>
+        
+        <div class="section">
+            <h2>Current Inventory</h2>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalItems">0</div>
+                    <div class="stat-label">Total Items</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalValue">$0.00</div>
+                    <div class="stat-label">Total Value</div>
+                </div>
+            </div>
+            <div id="inventoryList">
+                <!-- Inventory items will be displayed here -->
+            </div>
+        </div>
+        
+        <footer>
+            <p>Golf Ball Inventory Manager &copy; 2023</p>
+        </footer>
+    </div>
+    
+    <div class="notification" id="notification">Operation successful!</div>
+
+    <script>
+        // Initialize inventory from localStorage or empty array
+        let inventory = JSON.parse(localStorage.getItem('golfBallInventory')) || [];
+        
+        // Replace with your Discord webhook URL
+        const WEBHOOK_URL = "https://discord.com/api/webhooks/1411776560775696565/K5kOD1GGL4fQJnvqgUBodphP6-qVU8Bsp1dFArePfX_paDad0x0kHR1e6CToOfpdYKkG";
+        
+        // DOM elements
+        const ballNameInput = document.getElementById('ballName');
+        const ballConditionInput = document.getElementById('ballCondition');
+        const ballPriceInput = document.getElementById('ballPrice');
+        const addBtn = document.getElementById('addBtn');
+        const deleteNameInput = document.getElementById('deleteName');
+        const deleteBtn = document.getElementById('deleteBtn');
+        const inventoryBtn = document.getElementById('inventoryBtn');
+        const sendBtn = document.getElementById('sendBtn');
+        const inventoryList = document.getElementById('inventoryList');
+        const notification = document.getElementById('notification');
+        const totalItemsElement = document.getElementById('totalItems');
+        const totalValueElement = document.getElementById('totalValue');
+        
+        // Update stats
+        function updateStats() {
+            totalItemsElement.textContent = inventory.length;
+            
+            const totalValue = inventory.reduce((sum, item) => sum + parseFloat(item.price), 0);
+            totalValueElement.textContent = `$${totalValue.toFixed(2)}`;
+        }
+        
+        // Display notification
+        function showNotification(message) {
+            notification.textContent = message;
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Render inventory list
+        function renderInventory() {
+            inventoryList.innerHTML = '';
+            
+            if (inventory.length === 0) {
+                inventoryList.innerHTML = '<p style="text-align: center; color: #ff6b6b;">No items in inventory</p>';
+                updateStats();
+                return;
+            }
+            
+            inventory.forEach((item, index) => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'inventory-item';
+                itemElement.innerHTML = `
+                    <div class="item-info">
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-details">Condition: ${item.condition} | Price: $${item.price}</div>
+                    </div>
+                    <button class="delete-btn" data-index="${index}">Delete</button>
+                `;
+                inventoryList.appendChild(itemElement);
+            });
+            
+            // Add event listeners to delete buttons
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = e.target.getAttribute('data-index');
+                    deleteItem(index);
+                });
+            });
+            
+            updateStats();
+        }
+        
+        // Add new item to inventory
+        function addItem() {
+            const name = ballNameInput.value.trim();
+            const condition = ballConditionInput.value;
+            const price = parseFloat(ballPriceInput.value);
+            
+            if (!name || isNaN(price) || price <= 0) {
+                showNotification('Please enter valid name and price');
+                return;
+            }
+            
+            inventory.push({ name, condition, price });
+            localStorage.setItem('golfBallInventory', JSON.stringify(inventory));
+            
+            ballNameInput.value = '';
+            ballPriceInput.value = '';
+            
+            renderInventory();
+            showNotification('Item added to inventory');
+        }
+        
+        // Delete item by index
+        function deleteItem(index) {
+            inventory.splice(index, 1);
+            localStorage.setItem('golfBallInventory', JSON.stringify(inventory));
+            renderInventory();
+            showNotification('Item deleted from inventory');
+        }
+        
+        // Delete item by name
+        function deleteItemByName() {
+            const name = deleteNameInput.value.trim();
+            
+            if (!name) {
+                showNotification('Please enter a name to delete');
+                return;
+            }
+            
+            const initialLength = inventory.length;
+            inventory = inventory.filter(item => item.name !== name);
+            
+            if (inventory.length === initialLength) {
+                showNotification('No item found with that name');
+            } else {
+                localStorage.setItem('golfBallInventory', JSON.stringify(inventory));
+                renderInventory();
+                showNotification('Item deleted from inventory');
+            }
+            
+            deleteNameInput.value = '';
+        }
+        
+        // Send inventory to Discord webhook
+        async function sendInventoryToDiscord() {
+            if (inventory.length === 0) {
+                showNotification('Inventory is empty');
+                return;
+            }
+            
+            let message = {
+                content: "**Golf Ball Inventory Summary**",
+                embeds: [{
+                    title: "Current Stock",
+                    color: 16711680, // Red color
+                    fields: [],
+                    timestamp: new Date().toISOString()
+                }]
+            };
+            
+            let totalValue = 0;
+            inventory.forEach(item => {
+                message.embeds[0].fields.push({
+                    name: item.name,
+                    value: `Condition: ${item.condition}\nPrice: $${item.price}`,
+                    inline: true
+                });
+                totalValue += item.price;
+            });
+            
+            message.embeds[0].fields.push({
+                name: "Total Items",
+                value: inventory.length.toString(),
+                inline: true
+            });
+            
+            message.embeds[0].fields.push({
+                name: "Total Value",
+                value: `$${totalValue.toFixed(2)}`,
+                inline: true
+            });
+            
+            try {
+                const response = await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(message)
+                });
+                
+                if (response.ok) {
+                    showNotification('Inventory sent to Discord');
+                } else {
+                    showNotification('Failed to send to Discord');
+                }
+            } catch (error) {
+                showNotification('Error sending to Discord');
+                console.error('Error:', error);
+            }
+        }
+        
+        // Send new item to Discord webhook
+        async function sendNewItemToDiscord() {
+            const name = ballNameInput.value.trim();
+            const condition = ballConditionInput.value;
+            const price = parseFloat(ballPriceInput.value);
+            
+            if (!name || isNaN(price) || price <= 0) {
+                showNotification('Please enter valid name and price first');
+                return;
+            }
+            
+            const message = {
+                content: "**New Golf Ball Added**",
+                embeds: [{
+                    title: name,
+                    color: 16711680, // Red color
+                    fields: [
+                        {
+                            name: "Condition",
+                            value: condition,
+                            inline: true
+                        },
+                        {
+                            name: "Price",
+                            value: `$${price.toFixed(2)}`,
+                            inline: true
+                        }
+                    ],
+                    timestamp: new Date().toISOString()
+                }]
+            };
+            
+            try {
+                const response = await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(message)
+                });
+                
+                if (response.ok) {
+                    showNotification('New item sent to Discord');
+                } else {
+                    showNotification('Failed to send to Discord');
+                }
+            } catch (error) {
+                showNotification('Error sending to Discord');
+                console.error('Error:', error);
+            }
+        }
+        
+        // Event listeners
+        addBtn.addEventListener('click', addItem);
+        deleteBtn.addEventListener('click', deleteItemByName);
+        inventoryBtn.addEventListener('click', sendInventoryToDiscord);
+        sendBtn.addEventListener('click', sendNewItemToDiscord);
+        
+        // Initial render
+        renderInventory();
+    </script>
+</body>
+</html>
